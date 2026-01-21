@@ -35,4 +35,4 @@ public interface ProductService {
     // 제품을 반납합니다. 반납된 수량을 더한 수량을 반환합니다.
     int returnProduct(long id, int quantity);
 
-}
+    }
