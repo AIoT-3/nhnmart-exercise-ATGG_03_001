@@ -17,6 +17,7 @@ import com.nhnacademy.nhnmart.product.exception.ProductAlreadyExistsException;
 import com.nhnacademy.nhnmart.product.domain.Product;
 import com.nhnacademy.nhnmart.product.exception.ProductNotFoundException;
 import com.nhnacademy.nhnmart.product.parser.ProductParser;
+import com.nhnacademy.nhnmart.product.parser.impl.CsvProductParser;
 import com.nhnacademy.nhnmart.product.repository.ProductRepository;
 import com.nhnacademy.nhnmart.product.service.ProductService;
 import org.junit.jupiter.api.*;
@@ -47,7 +48,7 @@ class ProductServiceImplTest {
     @DisplayName("instance of ProductService")
     void constructorTest1(){
         // TODO#6-5-12 productService가 ProductService.class의 구현체인지 검증합니다.
-
+        Assertions.assertInstanceOf(ProductService.class, productService);
     }
 
     @Test
@@ -57,6 +58,14 @@ class ProductServiceImplTest {
                  /* TODO#6-5-13 ProductServiceImpl 생성할 때 parameter {productRepository, productParser}가 null이면 IllegalArgumentException이 발생하는지 검증합니다.
             - Assertions.assertAll()을 이용하여 검증합니다.
          */
+        Assertions.assertAll(
+                () -> Assertions.assertThrows(IllegalArgumentException.class,
+                        () -> new ProductServiceImpl(null, null)),
+                () -> Assertions.assertThrows(IllegalArgumentException.class,
+                        () -> new ProductServiceImpl(null, productParser)),
+                () -> Assertions.assertThrows(IllegalArgumentException.class,
+                        () -> new ProductServiceImpl(productRepository, null))
+        );
     }
 
     @Test
@@ -64,14 +73,14 @@ class ProductServiceImplTest {
     @DisplayName("Product 조회")
     void getProduct() {
 
-        Product excepted = new Product(1L,"주방세제","LG","(750㎖) 자연퐁 스팀워시 레몬","개",9900,100);
+        Product expected = new Product(1L,"주방세제","LG","(750㎖) 자연퐁 스팀워시 레몬","개",9900,100);
         // productRepository가 mock 객체이므로 findById(1L) 호출 시 excepted 반환됨을 가정합니다.
-        Mockito.when(productRepository.findById(anyLong())).thenReturn(Optional.of(excepted));
+        Mockito.when(productRepository.findById(anyLong())).thenReturn(Optional.of(expected));
 
         Product actual = productService.getProduct(1L);
 
         // TODO#6-5-14 excepted와 actual이 일치하는지 검증합니다.
-
+        Assertions.assertEquals(expected, actual);
     }
 
     @Test
@@ -83,7 +92,8 @@ class ProductServiceImplTest {
         Mockito.when(productRepository.findById(anyLong())).thenReturn(Optional.empty());
 
         // TODO#6-5-15 ID -> 1 제품이 존재하지 않는다면 ProductNotFoundException이 발생하는지 검증합니다.
-
+        Assertions.assertThrows(ProductNotFoundException.class,
+                () -> productService.getProduct(1L));
     }
 
     @Test
@@ -97,7 +107,7 @@ class ProductServiceImplTest {
         productService.saveProduct(product);
 
         // TODO#6-5-16 productService.saveProduct(product)를 호출하면 productRepository.save(product)가 1회 호출되었는지 검증하는 코드를 작성하세요
-
+        Mockito.verify(productRepository, Mockito.times(1)).save(product);
     }
 
     @Test
@@ -106,13 +116,15 @@ class ProductServiceImplTest {
     void saveProduct_ProductAlreadyExistsException(){
         Mockito.doNothing().when(productRepository).save(any(Product.class));
 
-                 /* TODO#6-5-17 productRepository.existById()를 호출하면 true 반환되도록 코드를 작성합니다.
+         /* TODO#6-5-17 productRepository.existById()를 호출하면 true 반환되도록 코드를 작성합니다.
             - Mockito.when()을 이용하여 코드를 작성합니다.
          */
-
+        Mockito.when(productRepository.existById(anyLong())).thenReturn(true);
 
         Product product = new Product(1L,"주방세제","LG","(750㎖) 자연퐁 스팀워시 레몬","개",9900,100);
 
+        Assertions.assertThrows(ProductAlreadyExistsException.class,
+                () -> productService.saveProduct(product));
     }
 
     @Test
@@ -191,7 +203,7 @@ class ProductServiceImplTest {
         Mockito.doNothing().when(productRepository).updateQuantityById(anyLong(),anyInt());
 
         // TODO#6-5-18 productService.returnProduct()를 호출하여 매대에 제품을 반납합니다. 반납된 제품의 수량이 정확히 계산되었는지 검증하는 코드를 작성하세요
-
-
+        int actual = productService.returnProduct(1L, 3);
+        Assertions.assertEquals(8, actual);
     }
 }
