@@ -19,12 +19,16 @@ public class App {
     public static void main(String[] args) {
 
         //TODO#5-1 capacity를 100으로 enteringQueue를 초기화합니다.
-
+        EnteringQueue queue = new EnteringQueue(100);
 
         //TODO#5-2 customerGenerator를 이용해서 thread를 생성합니다.
-
+        CustomerGenerator generator = new CustomerGenerator(queue);
 
         //TODO#5-3 enteringThread의 이름을 'entering-thread'로 설정, enteringThread를 시작합니다.
+        Thread enteringThread = new Thread(generator);
 
+        enteringThread.setName("entering-thread");
+
+        enteringThread.start();
     }
 }
